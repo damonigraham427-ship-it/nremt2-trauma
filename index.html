@@ -172,7 +172,7 @@ pending=null;
 while(i<lines.length){
 var line=lines[i];
 i++;
-var m=line.match(/^(\d+)\.\s+(.*)$/);
+var m=line.match(/^Q(\d+)\.\s+(.*)$/);
 if(m){
 flush();
 var num=parseInt(m[1],10);
@@ -180,13 +180,17 @@ var stem=m[2];
 var choices=[],correct=[],point='';
 while(i<lines.length){
 var l2=lines[i];
-if(/^(\d+)\.\s+/.test(l2))break;
-var cm=l2.match(/^\s*-\s*\[([ xX])\]\s+(.*)$/);
-if(cm){choices.push(cm[2].trim());if(cm[1].toLowerCase()==='x')correct.push(choices.length-1);}
+if(/^Q(\d+)\.\s+/.test(l2))break;
+var cm=l2.match(/^([A-Z])\.\s+(.*)$/);
+if(cm){choices.push(cm[2].trim());}
+else{
+var am=l2.match(/^Answer:\s*(.*)$/);
+if(am){am[1].split(',').forEach(function(s){var t=s.trim();if(t)correct.push(t.charCodeAt(0)-65);});}
 else{
 var pm=l2.match(/^\s*Point:\s*(.*)$/);
 if(pm)point=pm[1].trim();
 else if(l2.trim())stem+=' '+l2.trim();
+}
 }
 i++;
 }
