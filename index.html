@@ -3,15 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trauma — NREMT #2</title>
+<title>Trauma – NREMT #2</title>
 <style>
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;max-width:900px;margin:0 auto;padding:24px 16px 64px;color:#111;line-height:1.45}
 header{margin-bottom:8px}
 h1{margin:10px 0 6px;font-size:2rem}
 .links a{margin-right:18px}
 .count{color:#555}
-.entry{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:7px 8px;border-bottom:1px solid #eee}
-.entry .num{font-weight:700;margin-right:6px}
+.question{padding:16px 0;border-bottom:1px solid #eee}
+.stem{font-weight:700;margin:0 0 8px}
+.choices{list-style:none;margin:0 0 8px;padding:0}
+.choices li{padding:2px 0}
+details summary{cursor:pointer;font-weight:600}
+details p{margin:6px 0}
 .error{color:#b00020}
 </style>
 </head>
@@ -23,38 +27,57 @@ h1{margin:10px 0 6px;font-size:2rem}
 <a href="https://study.pocketprep.com/quiz/sGfUwIq1gQ">Quiz 1</a>
 <a href="https://study.pocketprep.com/quiz/LlpnDzcKfz">Quiz 2</a>
 </p>
-<p class="count" id="count">Loading entries…</p>
+<p class="count" id="count">Loading questions…</p>
 </header>
-<main id="entries"></main>
+<main id="questions"></main>
 <script>
-fetch('data.md').then(function(r){if(!r.ok)throw new Error('Could not load data.md (HTTP '+r.status+')');return r.text();}).then(function(text){
-text=text.replace(/\n\s*Total entries:\s*\d+\s*$/,'');
-var parts=text.split(/^\s*(\d+)\.\s+/m);
-var list=document.getElementById('entries');
+fetch('questions.md').then(function(r){if(!r.ok)throw new Error('Could not load questions.md (HTTP '+r.status+')');return r.text();}).then(function(text){
+var blocks=text.split(/\n\s*\n/);
+var list=document.getElementById('questions');
 var n=0;
-for(var i=1;i+1<parts.length;i+=2){
-var num=parts[i];
-var body=parts[i+1].replace(/\s+/g,' ').trim();
-if(!body)continue;
-var row=document.createElement('div');
-row.className='entry';
-var numSpan=document.createElement('span');
-numSpan.className='num';
-numSpan.textContent=num+'.';
-var textSpan=document.createElement('span');
-textSpan.textContent=body;
-row.appendChild(numSpan);
-row.appendChild(textSpan);
-list.appendChild(row);
-n++;
+blocks.forEach(function(block){
+var lines=block.split('\n').map(function(l){return l.trim();}).filter(function(l){return l;});
+if(!lines.length||!/^Q\d+\./.test(lines[0]))return;
+var q=document.createElement('div');
+q.className='question';
+var stem=document.createElement('p');
+stem.className='stem';
+var strong=document.createElement('strong');
+strong.textContent=lines[0];
+stem.appendChild(strong);
+q.appendChild(stem);
+var ul=document.createElement('ul');
+ul.className='choices';
+lines.forEach(function(line){
+if(/^[A-E]\./.test(line)){
+var li=document.createElement('li');
+li.textContent=line;
+ul.appendChild(li);
 }
-document.getElementById('count').textContent=n+' entries';
+});
+q.appendChild(ul);
+var details=document.createElement('details');
+var summary=document.createElement('summary');
+summary.textContent='Answer';
+details.appendChild(summary);
+lines.forEach(function(line){
+if(/^Answer:/.test(line)||/^Point:/.test(line)){
+var p=document.createElement('p');
+p.textContent=line;
+details.appendChild(p);
+}
+});
+q.appendChild(details);
+list.appendChild(q);
+n++;
+});
+document.getElementById('count').textContent=n+' questions';
 }).catch(function(err){
 document.getElementById('count').textContent='';
 var p=document.createElement('p');
 p.className='error';
 p.textContent=err.message;
-document.getElementById('entries').appendChild(p);
+document.getElementById('questions').appendChild(p);
 });
 </script>
 </body>
