@@ -22,7 +22,7 @@ h1{margin:10px 0 6px;font-size:2rem}
 .choice.missed{border:2px solid #2e7d32;outline:2px solid #2e7d32;background:#e8f5e9}
 .choice:disabled{cursor:default}
 .point{display:none;margin:8px 0 0;font-weight:600}
-.point.show{display:block}
+.point.show{display:block} .sync-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:960px;margin:0 auto .5rem;padding:.5rem .75rem;border:1px solid #ddd;border-radius:8px;background:#f9fafb;font-size:.9rem} .sync-bar button{cursor:pointer;padding:.35rem .75rem;border:1px solid #222;border-radius:6px;background:#222;color:#fff}
 .check-btn{margin-top:4px;padding:6px 14px;cursor:pointer}
 .multi-hint{color:#555;margin:0 0 4px}
 .error{color:#b00020}
@@ -39,18 +39,18 @@ h1{margin:10px 0 6px;font-size:2rem}
 <p class="count" id="count">Loading questions…</p>
 <p class="progress" id="progress">Answered: 0 of 102</p>
 </header>
-<main id="questions"></main>
+<main id="questions"></main><script src="sync.js?v=1"></script>
 <script>
-var KEY='nremt2-state-v1';
-function loadState(){
+var KEY='nremt2-state-v2-trauma';
+if('scrollRestoration' in history){history.scrollRestoration='manual';}var state={questions:{},scrollY:0};var touched={};var scrollTouched=false;try{var raw=localStorage.getItem(KEY);if(raw){var parsed=JSON.parse(raw);if(parsed&&typeof parsed==='object'){state.questions=parsed.questions||{};state.scrollY=parsed.scrollY||0;}}}catch(e){}function readStored(){
 try{
-var s=JSON.parse(localStorage.getItem(KEY));
-if(s&&typeof s==='object'){if(!s.questions)s.questions={};if(typeof s.scrollY!=='number')s.scrollY=0;return s;}
-}catch(e){}
-return {questions:{},scrollY:0};
+var raw=localStorage.getItem(KEY);var p=raw?JSON.parse(raw):null;if(p&&typeof p==='object'&&p.questions&&typeof p.questions==='object'){return p;}}catch(e){}return null;}
+function save(){try{ var stored=readStored();var storedQuestions=(stored&&stored.questions&&typeof stored.questions==='object')?stored.questions:{};var merged={questions:{},scrollY:state.scrollY};var allKeys={};Object.keys(storedQuestions).forEach(function(k){allKeys[k]=true;});Object.keys(state.questions).forEach(function(k){allKeys[k]=true;});Object.keys(allKeys).forEach(function(k){var m=betterQuestion(state.questions[k],storedQuestions[k]);if(m){merged.questions[k]=m;}});if(stored&&!scrollTouched&&typeof stored.scrollY==='number'){merged.scrollY=stored.scrollY;}Object.keys(merged.questions).forEach(function(k){state.questions[k]=merged.questions[k];});state.scrollY=merged.scrollY;localStorage.setItem(KEY,JSON.stringify(merged));}catch(e){}}
+function record(num,picked,judged,correct){state.questions[String(num)]={picked:picked.slice(),judged:!!judged,correct:!!correct};touched[String(num)]=true;save();updateProgress();}
+function sameSet(a,b){var x=(a||[]).slice().sort();var y=(b||[]).slice().sort();return x.join(',')===y.join(',');
 }
-var state=loadState();
-function saveState(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function betterQuestion(mine,theirs){if(!theirs)return mine;if(!mine)return theirs;if(theirs&&theirs.judged&&mine&&!mine.judged)return theirs;return mine;}
+window.addEventListener('scroll',function(){state.scrollY=window.scrollY||window.pageYOffset||0;scrollTouched=true;save();},{passive:true});window.addEventListener('storage',function(e){if(!e||e.key!==KEY||!e.newValue){return;}try{var p=JSON.parse(e.newValue);if(!p||typeof p!=='object'){return;}if(p.questions&&typeof p.questions==='object'){Object.keys(p.questions).forEach(function(k){state.questions[k]=betterQuestion(state.questions[k],p.questions[k]);});}if(!scrollTouched&&typeof p.scrollY==='number'){state.scrollY=p.scrollY;}updateProgress();}catch(err){}});
 var total=0;
 function updateProgress(){
 var answered=0;
@@ -61,7 +61,7 @@ function applyJudged(qEl,q,st){
 var btns=qEl.querySelectorAll('.choice');
 btns.forEach(function(b){
 var idx=parseInt(b.dataset.idx,10);
-var picked=st.selected&&st.selected.indexOf(idx)!==-1;
+var letter=String.fromCharCode(65+idx);var picked=st.picked&&st.picked.indexOf(letter)!==-1;
 var isCorrect=q.correct.indexOf(idx)!==-1;
 b.disabled=true;
 b.classList.remove('selected','correct','wrong','missed');
@@ -79,17 +79,17 @@ if(mh)mh.remove();
 }
 function judge(qEl,q,st){
 st.judged=true;
-st.correct=st.selected.slice().sort(function(a,b){return a-b;}).join(',')===q.correct.slice().sort(function(a,b){return a-b;}).join(',');
-saveState();
+var correctLetters=q.correct.map(function(i){return String.fromCharCode(65+i);});st.correct=sameSet(st.picked,correctLetters);
+save();
 applyJudged(qEl,q,st);
 updateProgress();
 }
 function buildQuestion(q){
 var st=state.questions[q.num];
-if(!st||typeof st!=='object'){st={selected:[],judged:false,correct:false};state.questions[q.num]=st;}
-if(!Array.isArray(st.selected)){
-if(typeof st.selected==='string'&&st.selected.length){st.selected=st.selected.split(',').map(function(s){return parseInt(s,10);}).filter(function(v){return !isNaN(v);});}
-else{st.selected=[];}
+if(!st||typeof st!=='object'){st={picked:[],judged:false,correct:false};state.questions[q.num]=st;}
+if(!Array.isArray(st.picked)){
+if(typeof st.picked==='string'&&st.picked.length){st.picked=st.picked.split(',').filter(function(s){return s;});}
+else{st.picked=[];}
 }
 if(typeof st.judged!=='boolean')st.judged=false;
 if(typeof st.correct!=='boolean')st.correct=false;
@@ -117,17 +117,17 @@ b.textContent=String.fromCharCode(65+i)+'. '+c;
 b.addEventListener('click',function(){
 if(st.judged)return;
 if(q.correct.length>1){
-var idx=st.selected.indexOf(i);
-if(idx===-1)st.selected.push(i);
-else st.selected.splice(idx,1);
-saveState();
+var letter=String.fromCharCode(65+i);var idx=st.picked.indexOf(letter);
+if(idx===-1)st.picked.push(letter);
+else st.picked.splice(idx,1);
+save();
 choicesEl.querySelectorAll('.choice').forEach(function(x){
-var xi=parseInt(x.dataset.idx,10);
-x.classList.toggle('selected',st.selected.indexOf(xi)!==-1);
+var xi=String.fromCharCode(65+parseInt(x.dataset.idx,10));
+x.classList.toggle('selected',st.picked.indexOf(xi)!==-1);
 });
 }else{
-st.selected=[i];
-saveState();
+st.picked=[String.fromCharCode(65+i)];
+save();
 judge(qEl,q,st);
 }
 });
@@ -141,7 +141,7 @@ cb.className='check-btn';
 cb.textContent='Check answer';
 cb.addEventListener('click',function(){
 if(st.judged)return;
-if(!st.selected.length)return;
+if(!st.picked.length)return;
 judge(qEl,q,st);
 });
 qEl.appendChild(cb);
@@ -151,10 +151,10 @@ pt.className='point';
 pt.textContent='Point: '+q.point;
 qEl.appendChild(pt);
 if(st.judged)applyJudged(qEl,q,st);
-else if(st.selected&&st.selected.length){
+else if(st.picked&&st.picked.length){
 choicesEl.querySelectorAll('.choice').forEach(function(x){
-var xi=parseInt(x.dataset.idx,10);
-x.classList.toggle('selected',st.selected.indexOf(xi)!==-1);
+var xi=String.fromCharCode(65+parseInt(x.dataset.idx,10));
+x.classList.toggle('selected',st.picked.indexOf(xi)!==-1);
 });
 }
 return qEl;
@@ -213,7 +213,7 @@ if(state.scrollY)requestAnimationFrame(function(){window.scrollTo(0,state.scroll
 }).catch(function(err){
 document.getElementById('questions').innerHTML='<p class="error">Could not load questions: '+err.message+'</p>';
 });
-window.addEventListener('scroll',function(){state.scrollY=window.scrollY;saveState();},{passive:true});
+// scroll listener is registered with the storage helpers above
 </script>
 </body>
 </html>
