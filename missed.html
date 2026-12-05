@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missed questions – Trauma – NREMT #2</title>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;max-width:900px;margin:0 auto;padding:24px 16px 64px;color:#111;line-height:1.45}
+header{margin-bottom:8px}
+h1{margin:10px 0 6px;font-size:2rem}
+.count{color:#555}
+.question{padding:16px 0;border-bottom:1px solid #eee}
+.stem{font-weight:700;margin:0 0 8px}
+.choices{margin:0 0 8px}
+.choice{display:block;width:100%;text-align:left;padding:10px 12px;margin:6px 0;border:1px solid #ccc;border-radius:6px;background:#fff;font:inherit;cursor:pointer}
+.choice:hover:not(:disabled){border-color:#888;background:#f6f6f6}
+.choice.selected{background:#e3f2fd;border-color:#1976d2}
+.choice.correct{background:#c8e6c9;border-color:#2e7d32;color:#1b5e20;font-weight:700}
+.choice.wrong{background:#ffcdd2;border-color:#c62828;color:#7f0000}
+.choice.missed{border:2px solid #2e7d32;outline:2px solid #2e7d32;background:#e8f5e9}
+.choice:disabled{cursor:default}
+.point{display:none;margin:8px 0 0;font-weight:600}
+.point.show{display:block}
+.sync-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:960px;margin:0 auto .5rem;padding:.5rem .75rem;border:1px solid #ddd;border-radius:8px;background:#f7f7f7}
+.sync-bar.sync-off{border-color:#e5e5e5}
+.sync-bar.sync-on{border-color:#c8e6c9}
+.sync-btn{padding:6px 12px;cursor:pointer;border:1px solid #ccc;border-radius:6px;background:#fff;font:inherit}
+.check-btn{margin-top:4px;padding:6px 14px;cursor:pointer}
+.multi-hint{color:#555;margin:0 0 4px}
+.error{color:#b00020}
+</style>
+</head>
+<body>
+<header>
+<a href="https://damonigraham427-ship-it.github.io/nremt2/">← NREMT #2</a>
+<h1>Missed questions</h1>
+<p class="count" id="count">Loading questions…</p>
+</header>
+<main id="questions"></main>
+<p id="empty" style="display:none">No missed questions yet.</p>
+<script src="sync.js?v=1"></script>
+<script>
+var KEY='nremt2-state-v2-trauma';
+if('scrollRestoration' in history){history.scrollRestoration='manual';}
+var state={questions:{},scrollY:0};
+var scrollTouched=false;
+try{var raw=localStorage.getItem(KEY);var p=raw?JSON.parse(raw):null;if(p&&typeof p==='object'&&p.questions&&typeof p.questions==='object'){state=p;if(typeof state.scrollY!=='number')state.scrollY=0;}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function sameSet(a,b){var x=(a||[]).slice().sort();var y=(b||[]).slice().sort();return x.join(',')===y.join(',');}
+window.addEventListener('scroll',function(){state.scrollY=window.scrollY||window.pageYOffset||0;scrollTouched=true;save();});
+function updateEmpty(){var container=document.getElementById('questions');var n=container.querySelectorAll('.question').length;document.getElementById('count').textContent=n+' missed questions';var empty=document.getElementById('empty');if(empty)empty.style.display=n?'none':'block';}
+function applyJudged(qEl,q,st){var btns=qEl.querySelectorAll('.choice');btns.forEach(function(b){var idx=parseInt(b.dataset.idx,10);var letter=String.fromCharCode(65+idx);var picked=st.picked&&st.picked.indexOf(letter)!==-1;var isCorrect=q.correct.indexOf(idx)!==-1;b.disabled=true;b.classList.remove('selected','correct','wrong','missed');if(picked&&isCorrect)b.classList.add('correct');else if(picked&&!isCorrect)b.classList.add('wrong');else if(!picked&&isCorrect)b.classList.add('missed');if(picked)b.classList.add('selected');});var pt=qEl.querySelector('.point');if(pt)pt.classList.add('show');var cb=qEl.querySelector('.check-btn');if(cb)cb.remove();var mh=qEl.querySelector('.multi-hint');if(mh)mh.remove();}
+function judge(qEl,q,st){st.judged=true;var correctLetters=q.correct.map(function(i){return String.fromCharCode(65+i);});st.correct=sameSet(st.picked,correctLetters);state.questions[String(q.num)]={picked:st.picked.slice(),judged:true,correct:st.correct};save();applyJudged(qEl,q,st);if(st.correct){qEl.remove();updateEmpty();}else{setTimeout(function(){if(qEl.isConnected){var fresh=buildQuestion(q);qEl.replaceWith(fresh);}},1500);}}
+function buildQuestion(q){var st={picked:[],judged:false,correct:false};var qEl=document.createElement('div');qEl.className='question';qEl.id='q-'+q.num;var stem=document.createElement('p');stem.className='stem';stem.textContent=q.num+'. '+q.stem;qEl.appendChild(stem);if(q.correct.length>1){var hint=document.createElement('p');hint.className='multi-hint';hint.textContent='Select all that apply.';qEl.appendChild(hint);}var choicesEl=document.createElement('div');choicesEl.className='choices';q.choices.forEach(function(c,i){var b=document.createElement('button');b.type='button';b.className='choice';b.dataset.idx=i;b.textContent=String.fromCharCode(65+i)+'. '+c;b.addEventListener('click',function(){if(st.judged)return;if(q.correct.length>1){var letter=String.fromCharCode(65+i);var idx=st.picked.indexOf(letter);if(idx===-1)st.picked.push(letter);else st.picked.splice(idx,1);choicesEl.querySelectorAll('.choice').forEach(function(x){var xi=String.fromCharCode(65+parseInt(x.dataset.idx,10));x.classList.toggle('selected',st.picked.indexOf(xi)!==-1);});}else{st.picked=[String.fromCharCode(65+i)];judge(qEl,q,st);}});choicesEl.appendChild(b);});qEl.appendChild(choicesEl);if(q.correct.length>1){var cb=document.createElement('button');cb.type='button';cb.className='check-btn';cb.textContent='Check answer';cb.addEventListener('click',function(){if(st.judged)return;if(!st.picked.length)return;judge(qEl,q,st);});qEl.appendChild(cb);}var pt=document.createElement('p');pt.className='point';pt.textContent='Point: '+q.point;qEl.appendChild(pt);return qEl;}
+fetch('questions.md').then(function(r){if(!r.ok)throw new Error('Failed to load questions.md: '+r.status);return r.text();}).then(function(text){var container=document.getElementById('questions');var lines=text.split(/\r?\n/);var i=0;var missed=[];while(i<lines.length){var line=lines[i];i++;var m=line.match(/^Q(\d+)\.\s+(.*)$/);if(m){var num=parseInt(m[1],10);var stem=m[2];var choices=[],correct=[],point='';while(i<lines.length){var l2=lines[i];if(/^Q(\d+)\.\s+/.test(l2))break;var cm=l2.match(/^([A-Z])\.\s+(.*)$/);if(cm){choices.push(cm[2].trim());}else{var am=l2.match(/^Answer:\s*(.*)$/);if(am){am[1].split(',').forEach(function(s){var t=s.trim();if(t)correct.push(t.charCodeAt(0)-65);});}else{var pm=l2.match(/^\s*Point:\s*(.*)$/);if(pm)point=pm[1].trim();else if(l2.trim())stem+=' '+l2.trim();}}i++;}var q={num:num,stem:stem,choices:choices,point:point,correct:correct};var st=state.questions[String(num)];if(st&&st.judged&&!st.correct)missed.push(q);}}missed.forEach(function(q){container.appendChild(buildQuestion(q));});updateEmpty();if(state.scrollY)requestAnimationFrame(function(){window.scrollTo(0,state.scrollY);});}).catch(function(err){document.getElementById('questions').innerHTML='<p class="error">Could not load questions: '+err.message+'</p>';});
+</script>
+</body>
+</html>
