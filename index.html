@@ -157,21 +157,21 @@ updateProgress();
 renderMissed();
 }
 fetch('questions.md').then(function(r){if(!r.ok)throw new Error('Could not load questions.md (HTTP '+r.status+')');return r.text();}).then(function(text){
-var blocks=text.split(/^## /m).slice(1);
+var blocks=text.split(/\n\s*\n/);
 var main=document.getElementById('questions');
 var n=0;
 blocks.forEach(function(block){
 var lines=block.split(/\r?\n/);
 var first=lines[0].trim();
-var num=parseInt(first,10);
-if(!num)return;
+var qm=first.match(/^Q(\d+)\.\s*(.*)$/);
+if(!qm)return;
+var num=parseInt(qm[1],10);
 var idx=1;
-while(idx<lines.length&&!lines[idx].trim())idx++;
-var stem='';
-while(idx<lines.length&&!/^-\s*[A-Z]\./.test(lines[idx])){stem+=(stem?' ':'')+lines[idx].trim();idx++;}
+var stem=qm[2].trim();
+while(idx<lines.length&&!/^[A-Z]\.\s/.test(lines[idx])){stem+=(stem?' ':'')+lines[idx].trim();idx++;}
 var choices=[];
-while(idx<lines.length&&/^-\s*[A-Z]\./.test(lines[idx])){
-var m=lines[idx].match(/^-\s*([A-Z])\.\s*(.*)$/);
+while(idx<lines.length&&/^[A-Z]\.\s/.test(lines[idx])){
+var m=lines[idx].match(/^([A-Z])\.\s*(.*)$/);
 if(m)choices.push({letter:m[1],text:m[2].trim()});
 idx++;
 }
