@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trauma — NREMT #2</title>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;max-width:900px;margin:0 auto;padding:24px 16px 64px;color:#111;line-height:1.45}
+header{margin-bottom:8px}
+h1{margin:10px 0 6px;font-size:2rem}
+.links a{margin-right:18px}
+.count{color:#555}
+.entry{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:7px 8px;border-bottom:1px solid #eee}
+.entry .num{font-weight:700;margin-right:6px}
+.error{color:#b00020}
+</style>
+</head>
+<body>
+<header>
+<a href="https://damonigraham427-ship-it.github.io/exams/exams.html">← Exams</a>
+<h1>Trauma</h1>
+<p class="links">
+<a href="https://study.pocketprep.com/quiz/sGfUwIq1gQ">Quiz 1</a>
+<a href="https://study.pocketprep.com/quiz/LlpnDzcKfz">Quiz 2</a>
+</p>
+<p class="count" id="count">Loading entries…</p>
+</header>
+<main id="entries"></main>
+<script>
+fetch('data.md').then(function(r){if(!r.ok)throw new Error('Could not load data.md (HTTP '+r.status+')');return r.text();}).then(function(text){
+text=text.replace(/\n\s*Total entries:\s*\d+\s*$/,'');
+var parts=text.split(/^\s*(\d+)\.\s+/m);
+var list=document.getElementById('entries');
+var n=0;
+for(var i=1;i+1<parts.length;i+=2){
+var num=parts[i];
+var body=parts[i+1].replace(/\s+/g,' ').trim();
+if(!body)continue;
+var row=document.createElement('div');
+row.className='entry';
+var numSpan=document.createElement('span');
+numSpan.className='num';
+numSpan.textContent=num+'.';
+var textSpan=document.createElement('span');
+textSpan.textContent=body;
+row.appendChild(numSpan);
+row.appendChild(textSpan);
+list.appendChild(row);
+n++;
+}
+document.getElementById('count').textContent=n+' entries';
+}).catch(function(err){
+document.getElementById('count').textContent='';
+var p=document.createElement('p');
+p.className='error';
+p.textContent=err.message;
+document.getElementById('entries').appendChild(p);
+});
+</script>
+</body>
+</html>
