@@ -10,7 +10,7 @@ header{margin-bottom:8px}
 h1{margin:10px 0 6px;font-size:2rem}
 .links a{margin-right:18px}
 .count{color:#555}
-.progress{color:#111;font-weight:700}
+.progress{color:#111;font-weight:700}#reset-btn{margin:8px 0;padding:6px 14px;cursor:pointer}#reset-dialog{padding:20px;max-width:420px}#reset-dialog button{margin-right:8px;padding:6px 14px;cursor:pointer}
 .question{padding:16px 0;border-bottom:1px solid #eee}
 .stem{font-weight:700;margin:0 0 8px}
 .choices{margin:0 0 8px}
@@ -37,7 +37,7 @@ h1{margin:10px 0 6px;font-size:2rem}
 <a href="https://study.pocketprep.com/quiz/LlpnDzcKfz">Quiz 2</a>
 </p>
 <p class="count" id="count">Loading questions…</p>
-<p class="progress" id="progress">Answered: 0 of 102</p>
+<p class="progress" id="progress">Answered: 0 of 102</p><button type="button" id="reset-btn">Reset test</button><dialog id="reset-dialog"><p>Reset this test? All your saved answers for this subject will be cleared.</p><button type="button" id="reset-confirm">Reset test</button><button type="button" id="reset-cancel">Cancel</button></dialog>
 </header>
 <main id="questions"></main><section id="formats-section"><h2>New exam formats</h2><p class="progress" id="formats-progress">Formats answered: 0 of 9</p><div id="formats"></div></section><script src="sync.js?v=1"></script>
 <script>
@@ -51,7 +51,7 @@ function sameSet(a,b){var x=(a||[]).slice().sort();var y=(b||[]).slice().sort();
 }
 function betterQuestion(mine,theirs){if(!theirs)return mine;if(!mine)return theirs;if(theirs&&theirs.judged&&mine&&!mine.judged)return theirs;return mine;}
 window.addEventListener('scroll',function(){state.scrollY=window.scrollY||window.pageYOffset||0;scrollTouched=true;save();},{passive:true});window.addEventListener('storage',function(e){if(!e||e.key!==KEY||!e.newValue){return;}try{var p=JSON.parse(e.newValue);if(!p||typeof p!=='object'){return;}if(p.questions&&typeof p.questions==='object'){Object.keys(p.questions).forEach(function(k){state.questions[k]=betterQuestion(state.questions[k],p.questions[k]);});}if(!scrollTouched&&typeof p.scrollY==='number'){state.scrollY=p.scrollY;}updateProgress();}catch(err){}});
-var total=0;
+var total=0;var resetBtn=document.getElementById('reset-btn');var resetDlg=document.getElementById('reset-dialog');var resetCancel=document.getElementById('reset-cancel');var resetConfirm=document.getElementById('reset-confirm');if(resetBtn&&resetDlg){resetBtn.addEventListener('click',function(){try{resetDlg.showModal();}catch(e){resetDlg.setAttribute('open','');}});if(resetCancel)resetCancel.addEventListener('click',function(){resetDlg.close();});if(resetConfirm)resetConfirm.addEventListener('click',function(){state.questions={};state.scrollY=0;try{localStorage.setItem(KEY,JSON.stringify({questions:{},scrollY:0}));}catch(e){}try{resetDlg.close();}catch(e){}updateProgress();setTimeout(function(){location.reload();},2000);});}
 function updateProgress(){
 var answered=0;
 Object.keys(state.questions).forEach(function(k){if(/^\d+$/.test(k)&&state.questions[k]&&state.questions[k].judged)answered++;});
@@ -204,7 +204,7 @@ i++;
 }
 var q={num:num,stem:stem,choices:choices,point:point,correct:correct};
 n++;
-container.appendChild(buildQuestion(q));
+if(!(state.questions[String(num)]&&state.questions[String(num)].judged))container.appendChild(buildQuestion(q));
 }
 }
 flush();
