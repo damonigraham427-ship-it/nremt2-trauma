@@ -86,7 +86,13 @@ updateProgress();
 }
 function buildQuestion(q){
 var st=state.questions[q.num];
-if(!st){st={selected:[],judged:false,correct:false};state.questions[q.num]=st;}
+if(!st||typeof st!=='object'){st={selected:[],judged:false,correct:false};state.questions[q.num]=st;}
+if(!Array.isArray(st.selected)){
+if(typeof st.selected==='string'&&st.selected.length){st.selected=st.selected.split(',').map(function(s){return parseInt(s,10);}).filter(function(v){return !isNaN(v);});}
+else{st.selected=[];}
+}
+if(typeof st.judged!=='boolean')st.judged=false;
+if(typeof st.correct!=='boolean')st.correct=false;
 var qEl=document.createElement('div');
 qEl.className='question';
 qEl.id='q-'+q.num;
