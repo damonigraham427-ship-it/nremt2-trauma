@@ -50,6 +50,7 @@ function loadState(){
   return {questions:{},scrollY:0};
 }
 var state=loadState();
+if(new URLSearchParams(location.search).get('reset')==='1'){try{localStorage.removeItem(KEY);}catch(e){}state={questions:{},scrollY:0};}
 function saveState(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 var total=0;
 function updateProgress(){
