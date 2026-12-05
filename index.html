@@ -101,7 +101,7 @@ fetch('questions.md').then(function(r){if(!r.ok)throw new Error('Could not load 
     lines.forEach(function(line){
       var cm=line.match(/^([A-E])\.\s*(.*)$/);
       if(cm)q.choices.push({letter:cm[1],text:cm[2]});
-      else if(/^Answer:/.test(line)){var letters=line.match(/[A-E]/g);if(letters)q.correct=letters;}
+      else if(/^Answer:/.test(line)){var letters=line.slice(line.indexOf(':')+1).match(/\b[A-E]\b/g);if(letters)q.correct=letters;}
       else if(/^Point:/.test(line))q.point=line;
     });
     if(!q.choices.length||!q.correct.length)return;
