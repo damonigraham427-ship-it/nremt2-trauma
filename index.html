@@ -293,7 +293,7 @@ var h=document.createElement('h4');h.textContent=t;box.appendChild(h);
 q.items.forEach(function(item,i){
 if(placed[i]!==t)return;
 var d=document.createElement('div');d.className='placed';
-if(isLocked)d.classList.add(placed[i]===item.answer?'':'wrong');
+if(isLocked&&placed[i]!==item.answer)d.classList.add('wrong');
 d.textContent=item.text+(isLocked?(placed[i]===item.answer?' \u2713':' \u2717'):'');
 if(!isLocked){d.addEventListener('click',function(){placed[i]=null;selected=null;renderAll();updateCheck();});}
 box.appendChild(d);
