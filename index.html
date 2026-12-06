@@ -323,14 +323,9 @@ function renderQuestions(){
 var main=document.getElementById('questions');main.innerHTML='';
 questions.forEach(function(q){
 var st=state.questions[String(q.n)];
-if(q.format){
-if(st&&st.judged)main.appendChild(buildFormatQuestion(q,st,null));
-else main.appendChild(buildFormatQuestion(q,null,function(correct,picked){record(q.n,picked,true,correct);}));
-}else{
-var qEl=buildQuestion(q);
-if(st&&st.judged)applyJudged(qEl,q,st.picked||[],false);
-main.appendChild(qEl);
-}
+if(st&&st.judged)return;
+if(q.format){main.appendChild(buildFormatQuestion(q,null,function(correct,picked){record(q.n,picked,true,correct);}));}
+else{main.appendChild(buildQuestion(q));}
 });
 updateCount();updateProgress();
 }
