@@ -53,7 +53,7 @@ h1{margin:10px 0 6px;font-size:2rem}
 .fmt .result{font-weight:700;margin:8px 0}
 .fmt .result.correct{color:#1b5e20}
 .fmt .result.wrong{color:#7f0000}
-.fmt .correct-answer{margin:8px 0}
+.fmt .correct-answer{margin:8px 0}.comment-box{margin-top:12px;border:1px solid #ddd;border-radius:8px;padding:10px 12px;background:#f9fafb}.comment-box .comment-label{font-weight:700;display:block;margin-bottom:6px}.comment-box textarea{width:100%;box-sizing:border-box;min-height:64px;padding:8px;font:inherit;border:1px solid #bbb;border-radius:6px;background:#fff;resize:vertical}.comment-box .comment-save-btn{margin-top:8px;padding:6px 12px;cursor:pointer;font:inherit;border:1px solid #222;border-radius:6px;background:#222;color:#fff}.comment-box .comment-saved{margin:8px 0 0;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -71,7 +71,7 @@ if('scrollRestoration' in history){history.scrollRestoration='manual';}
 var state={questions:{},scrollY:0};
 var questions=[];
 function readStored(){try{var raw=localStorage.getItem(KEY);if(!raw)return;var parsed=JSON.parse(raw);if(parsed&&typeof parsed==='object'){state=parsed;if(!state.questions)state.questions={};}}catch(e){}}
-readStored();
+readStored();var COMMENT_KEY='nremt2-comments-trauma';var COMMENT_PAGE='correct';function readComments(){try{return JSON.parse(localStorage.getItem(COMMENT_KEY))||{}}catch(e){return{}}}function getComment(num){var c=readComments();return c[String(num)]?c[String(num)].text||'':''}function saveComment(num,text){var c=readComments();if(text.trim()){c[String(num)]={text:text,ts:Date.now()}}else{delete c[String(num)]}try{localStorage.setItem(COMMENT_KEY,JSON.stringify(c))}catch(e){}}function beaconComment(num,text,card){try{var stem='';if(card){var s=card.querySelector('.stem');if(s){stem=s.textContent.replace(/^Q\d+\.\s+/,'')}}var body=new URLSearchParams();body.set('entry.219176494','Trauma');body.set('entry.1287257947',COMMENT_PAGE);body.set('entry.1912735562',String(num));body.set('entry.2063218730',stem);body.set('entry.1152892490',text);body.set('entry.1649403813',text.trim()?'save':'delete');fetch('https://docs.google.com/forms/d/e/1FAIpQLScYrlXlf78Ba9O72MuGe3WTfD0zzgCr5krczguU8C_8BpbS9g/formResponse',{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()});}catch(e){}}function buildCommentBox(num){var box=document.createElement('div');box.className='comment-box';var label=document.createElement('label');label.className='comment-label';label.textContent='Comment';var ta=document.createElement('textarea');ta.value=getComment(num);var saved=document.createElement('p');saved.className='comment-saved';saved.textContent=getComment(num);var btn=document.createElement('button');btn.type='button';btn.className='comment-save-btn';btn.textContent='Save comment';btn.addEventListener('click',function(){var text=ta.value;saveComment(num,text);saved.textContent=text;beaconComment(num,text,box.parentNode)});box.appendChild(label);box.appendChild(ta);box.appendChild(btn);box.appendChild(saved);return box}
 function parseQuestions(text){
 return text.split(/\n\s*\n/).map(function(block){
 var lines=block.split('\n').map(function(l){return l.trim();}).filter(function(l){return l.length;});
@@ -125,7 +125,7 @@ if(isCorrect)btn.classList.add('correct');else if(isPicked)btn.classList.add('wr
 if(isPicked)btn.classList.add('selected');
 choices.appendChild(btn);
 });
-var pointEl=document.createElement('p');pointEl.className='point show';pointEl.textContent=q.point;el.appendChild(pointEl);
+var pointEl=document.createElement('p');pointEl.className='point show';pointEl.textContent=q.point;el.appendChild(pointEl);el.appendChild(buildCommentBox(q.n));
 return el;
 }
 function fmtHead(el,q){
@@ -140,9 +140,9 @@ return r;
 function buildFormatQuestion(q,saved,onJudge){
 var el=document.createElement('div');el.className='fmt';
 var isLocked=!!saved;
-if(q.format==='ot'||q.format==='ddl')return buildTableFormat(el,q,saved,onJudge,isLocked);
-if(q.format==='bl')return buildBuildList(el,q,saved,onJudge,isLocked);
-return buildDragDrop(el,q,saved,onJudge,isLocked);
+if(q.format==='ot'||q.format==='ddl'){var out=buildTableFormat(el,q,saved,onJudge,isLocked);out.appendChild(buildCommentBox(q.n));return out;}
+if(q.format==='bl'){var out=buildBuildList(el,q,saved,onJudge,isLocked);out.appendChild(buildCommentBox(q.n));return out;}
+var out=buildDragDrop(el,q,saved,onJudge,isLocked);out.appendChild(buildCommentBox(q.n));return out;
 }
 function buildTableFormat(el,q,saved,onJudge,isLocked){
 fmtHead(el,q);
