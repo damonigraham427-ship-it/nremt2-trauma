@@ -160,7 +160,7 @@ var h=document.createElement('h3');h.textContent='Question '+q.n;el.appendChild(
 var stem=document.createElement('p');stem.className='stem';stem.textContent=q.stem;el.appendChild(stem);
 }
 function fmtFoot(el,q,correct){
-var r=document.createElement('p');r.className='result '+(correct?'correct':'wrong');r.textContent=correct?'Correct':'Incorrect — correct answers shown below.';el.appendChild(r);
+var r=document.createElement('p');r.className='result '+(correct?'correct':'wrong');r.textContent=correct?'Correct':'Incorrect — correct answers shown above.';el.appendChild(r);
 var p=document.createElement('p');p.className='point show';p.textContent=q.point;el.appendChild(p);
 return r;
 }
