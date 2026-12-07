@@ -65,7 +65,6 @@ h1{margin:10px 0 6px;font-size:2rem}
 <main id="questions"></main>
 <p id="empty" style="display:none">No missed questions yet.</p>
 <script src="sync.js?v=1"></script>
-<script>window.onerror=function(m){var d=document.createElement('div');d.textContent='JSERR: '+m;document.body.appendChild(d);};</script>
 <script>
 var KEY='nremt2-state-v2-trauma';
 if('scrollRestoration' in history){history.scrollRestoration='manual';}
@@ -331,7 +330,7 @@ main.appendChild(el);
 });
 updateEmpty();
 }
-fetch('questions.md').then(function(r){if(!r.ok)throw new Error('Failed to load questions.md: '+r.status);return r.text();}).then(function(text){questions=parseQuestions(text);renderMissed();window.scrollTo(0,state.scrollY||0);}).catch(function(err){function renderMissed(){var main=document.getElementById('questions');main.innerHTML='';var p=document.createElement('p');p.className='error';p.textContent='Could not load questions.md.';main.appendChild(p);var c=document.getElementById('count');if(c)c.textContent='';});
+fetch('questions.md').then(function(r){if(!r.ok)throw new Error('Failed to load questions.md: '+r.status);return r.text();}).then(function(text){questions=parseQuestions(text);renderMissed();window.scrollTo(0,state.scrollY||0);}).catch(function(err){var main=document.getElementById('questions');main.innerHTML='';var p=document.createElement('p');p.className='error';p.textContent='Could not load questions.md.';main.appendChild(p);var c=document.getElementById('count');if(c)c.textContent='';});
 </script>
 </body>
 </html>
